@@ -17,14 +17,14 @@ En Windows (CMD):
 ```bat
 .venv\Scripts\activate
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run streamlit_app.py
 ```
 
 En PowerShell, sin necesidad de activar el entorno:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe app.py
 ```
 
 En macOS/Linux:
@@ -32,8 +32,11 @@ En macOS/Linux:
 ```sh
 source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run streamlit_app.py
 ```
+
+`python app.py` inicia el lanzador ASGI que también utiliza Vercel. Si prefieres
+el CLI tradicional de Streamlit, usa `streamlit run streamlit_app.py`.
 
 Abre la dirección que indique Streamlit (normalmente `http://localhost:8501`).
 Si el puerto está ocupado, añade `--server.port 8503`.
@@ -149,17 +152,55 @@ formateada, nunca la fuente de los cálculos ni de la exportación.
 La comparación final es conceptual. No se compara el rendimiento de los métodos
 mediante sus conteos aquí, porque los ejercicios tienen funciones diferentes.
 
+## Despliegue en Vercel
+
+El proyecto está preparado para el runtime Python de Vercel:
+
+- `app.py` exporta una variable global `app` compatible con ASGI mediante
+  `st.App(STREAMLIT_SCRIPT)`.
+- `streamlit_app.py` contiene la interfaz y no se ejecuta al importar el
+  punto de entrada.
+- `.python-version` fija Python 3.12.
+- `requirements.txt` fija Streamlit 1.62.0, versión que incorpora `st.App`.
+- `.vercelignore` excluye el entorno virtual, cachés, secretos y pruebas del
+  paquete de la función.
+- `vercel.json` activa Fluid Compute, necesario para las conexiones WebSocket
+  que mantienen interactivas las sesiones de Streamlit.
+
+Para desplegar desde GitHub:
+
+1. Importa `Jonas26-hash/Met_Assigment_3` en Vercel.
+2. Mantén **Root Directory** en la raíz del repositorio.
+3. No establezcas Build Command, Output Directory ni Framework Preset manuales;
+   Vercel detectará `app.py` como función Python.
+4. Pulsa **Redeploy** después de recibir el commit con este arreglo.
+
+La [documentación del runtime Python de Vercel](https://vercel.com/docs/functions/runtimes/python)
+indica que una entrada ASGI debe exportar una variable `app`. `st.App` es la
+[entrada ASGI de Streamlit](https://docs.streamlit.io/develop/api-reference/server/st.app).
+Esta API sigue marcada como experimental, por lo que la versión está fijada.
+
+También puedes ejecutar el mismo contrato localmente:
+
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
+
 ## Estructura
 
 ```text
 App_tarea_3/
-├── app.py                  # Interfaz Streamlit y coordinación de ejecuciones
+├── app.py                  # Entrada ASGI para Vercel y lanzador local
+├── streamlit_app.py        # Interfaz Streamlit y coordinación de ejecuciones
 ├── methods.py              # Algoritmos, resultados y protecciones numéricas
 ├── problems.py             # Modelos, derivadas y exploración inicial
 ├── presentation.py         # Tablas, pasos, interpretación, CSV y resumen
 ├── charts.py               # Gráficas Plotly
 ├── styles.css              # Identidad visual NUMÉRICA y adaptación móvil
 ├── .streamlit/config.toml  # Tema claro y configuración local
+├── .python-version         # Runtime Python 3.12 para Vercel
+├── .vercelignore           # Exclusiones del paquete serverless
+├── vercel.json              # Fluid Compute para sesiones WebSocket
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── iniciar.bat

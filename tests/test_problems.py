@@ -5,7 +5,7 @@ import math
 import pandas as pd
 import pytest
 
-from app import solve
+from streamlit_app import solve
 from charts import convergence_chart, function_chart
 from presentation import (csv_bytes, display_table, interpretation, iteration_table,
                           local_convergence, manual_steps, number, result_summary)

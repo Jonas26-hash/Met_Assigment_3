@@ -1,10 +1,22 @@
 import json
+import importlib
 from pathlib import Path
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-APP = Path(__file__).resolve().parents[1] / "app.py"
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "streamlit_app.py"
+
+
+def test_vercel_entrypoint_exports_streamlit_asgi_app():
+    launcher = importlib.import_module("app")
+    assert isinstance(launcher.app, st.App)
+    assert callable(launcher.app)
+    assert Path(launcher.app.script_path).resolve() == APP.resolve()
+    vercel_config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert vercel_config["fluid"] is True
 
 
 @pytest.fixture
